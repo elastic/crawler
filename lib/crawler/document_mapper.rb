@@ -74,11 +74,10 @@ module Crawler
     def index_url_info(crawl_result)
       crawled_url = crawl_result.url
       primary_url = crawled_url
-      canonical_link = crawl_result.canonical_link
+      canonical_url = config.canonical_urls.url_for(crawl_result)
 
-      if canonical_link&.valid?
-        canonical_url = canonical_link.to_url
-        primary_url = canonical_url unless canonical_url.normalized_url.to_s == crawled_url.normalized_url.to_s
+      if canonical_url && canonical_url.normalized_url.to_s != crawled_url.normalized_url.to_s
+        primary_url = canonical_url
       end
 
       canonical_key = primary_url.normalized_hash
