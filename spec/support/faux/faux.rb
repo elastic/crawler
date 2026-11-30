@@ -215,10 +215,6 @@ module Faux
         @rules << "#{name.to_s.tr('_', '-').capitalize}: #{args.first}\n"
       end
 
-      def respond_to_missing?(*)
-        true
-      end
-
       def response_headers
         @headers.merge!('Content-Type' => 'text/plain')
         super
