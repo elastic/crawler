@@ -11,6 +11,10 @@ require_dependency File.join(__dir__, 'base')
 module Crawler
   module OutputSink
     class File < OutputSink::Base
+      MAX_FILENAME_BYTES = 255
+      EXTENSION = '.json'
+      TRUNCATED_HEAD_LENGTH = 128
+
       attr_reader :dir
 
       def initialize(*)
@@ -31,13 +35,12 @@ module Crawler
                    .squeeze('_') # remove repetitive underscores
                    .gsub(/^https?_?(www_)?/, '') # remove scheme and www
 
-        # Most OSes limit filenames to 256 chars, we should truncate if too long
-        if filename.length > 255
-          # 128 + 122 = 250 chars, leaving 6 chars for the file extension (.json)
-          starting_idx = 128
-          ending_idx = filename.length - 122
+        # Most filesystems limit filenames to 255 bytes, extension included, so truncate if too long
+        max_base_bytes = MAX_FILENAME_BYTES - EXTENSION.bytesize
+        if filename.bytesize > max_base_bytes
           # slice out the middle to retain the domain and more unique paths at the end of the URL
-          filename.slice!(starting_idx..ending_idx)
+          tail_length = max_base_bytes - TRUNCATED_HEAD_LENGTH
+          filename = filename[0, TRUNCATED_HEAD_LENGTH] + filename[-tail_length..]
         end
 
         filename
@@ -45,7 +48,7 @@ module Crawler
 
       def write(crawl_result)
         doc = to_doc(crawl_result)
-        document_filename = "#{generate_filename_from_url(crawl_result)}.json"
+        document_filename = "#{generate_filename_from_url(crawl_result)}#{EXTENSION}"
         system_logger.debug("Writing crawled document to #{dir}/#{document_filename}")
         result_file = "#{dir}/#{document_filename}"
         ::File.write(result_file, doc.to_json)

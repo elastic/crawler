@@ -72,6 +72,37 @@ RSpec.describe(Crawler::OutputSink::File) do
         expect(result).not_to end_with('_')
       end
     end
+
+    # 'https://www.example.com/' + n letters gives 'example_com_' + n letters (12 + n chars)
+    def url_with_base_name_length(length)
+      "https://www.example.com/#{'a' * (length - 12)}"
+    end
+
+    it 'keeps a 250-character base name unchanged' do
+      result = sink.generate_filename_from_url(create_crawl_result(url_with_base_name_length(250)))
+
+      expect(result).to eq("example_com_#{'a' * 238}")
+    end
+
+    [251, 255].each do |length|
+      it "truncates a #{length}-character base name so that it fits in 255 bytes with its extension" do
+        result = sink.generate_filename_from_url(create_crawl_result(url_with_base_name_length(length)))
+
+        expect(result.bytesize).to eq(250)
+        expect("#{result}.json".bytesize).to be <= 255
+      end
+    end
+
+    it 'keeps the head and the unique tail of a very long URL' do
+      head = "example_com_#{'h' * 116}" # 128 chars
+      tail = "#{'t' * 112}-unique-id" # 122 chars
+      url = "https://www.example.com/#{'h' * 116}#{'m' * 300}#{tail}"
+
+      result = sink.generate_filename_from_url(create_crawl_result(url))
+
+      expect(result).to eq(head + tail)
+      expect(result.bytesize).to eq(250)
+    end
     # rubocop:enable Layout/LineLength
   end
 end
