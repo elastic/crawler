@@ -101,4 +101,26 @@ describe Faux::Element::AtomFeed do
     expect(last_response.body.scan('<link').count).to eq 2
   end
 
+  # REXML's doc.write(indent: 2) inserts newlines/indentation inside text nodes,
+  # which changes <loc>, <title>, and <content> values. We write compact XML instead.
+  # These examples parse the body; older specs matched substrings and still passed.
+  # https://github.com/elastic/crawler/pull/577
+  it 'renders well-formed XML with escaped text, html content and link attributes' do
+    site.atom_feed '/feed' do
+      entry do
+        title 'a & <b>'
+        html_content '<p>hi</p>'
+        link_to '/foo'
+      end
+    end
+
+    get '/feed'
+    doc = REXML::Document.new(last_response.body)
+    expect(doc.xml_decl.encoding).to eq 'UTF-8'
+    entry = doc.root.elements['entry']
+    expect(entry.elements['title'].text).to eq 'a & <b>'
+    expect(entry.elements['content'].attributes['type']).to eq 'html'
+    expect(entry.elements['content'].text).to eq '<p>hi</p>'
+    expect(entry.elements['link'].attributes['href']).to match '/foo'
+  end
 end
