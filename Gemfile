@@ -84,9 +84,6 @@ group :test do
   gem 'simplecov-material', require: false
 
   gem 'webrick', '~> 1.8.2'
-
-  # Faux is a local gem for testing fake sites
-  gem 'faux', path: 'vendor/faux', require: false
 end
 
 group :development, :test do
