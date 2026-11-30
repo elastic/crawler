@@ -64,17 +64,11 @@ module ThirdParty
       # https://github.com/rubygems/bundler/blob/f66c3346733afeeff3ac4b09f522fe40bc8dbb44/bundler.gemspec#L10
       'bundler' => 'MIT',
 
-      # (Vendored ES gem, repo not open yet) vendor/faux
-      'faux' => 'MIT',
-
       # https://github.com/avsej/gson.rb/blob/0.6.1/LICENSE
       'gson' => 'Apache-2.0',
 
       # https://github.com/mkristian/jar-dependencies/blob/master/MIT-LICENSE
       'jar-dependencies' => 'MIT',
-
-      # https://github.com/jm/rack-mount/blob/master/MIT-LICENSE
-      'rack-mount' => 'MIT',
 
       # https://github.com/ruby/ruby2_keywords/blob/master/LICENSE
       'ruby2_keywords' => 'BSD-2-Clause',
@@ -93,9 +87,6 @@ module ThirdParty
     LICENSE_FILE_FALLBACKS = {
       # https://github.com/bundler/bundler/tree/v1.16.6
       'bundler' => { url: 'https://raw.githubusercontent.com/bundler/bundler/v1.16.6/LICENSE.md' },
-
-      # ES gem from private repo. MIT licensed, see vendor/faux
-      'faux' => { manually_added: true },
 
       # https://github.com/nahi/httpclient/blob/v2.8.3/README.md#license
       # Ruby licensed gem but there is no license file, besides a License section in the README.
@@ -118,9 +109,6 @@ module ThirdParty
 
       # https://github.com/ruby/racc/blob/v1.5.2/COPYING
       'racc' => { url: 'https://raw.githubusercontent.com/ruby/racc/v1.5.2/COPYING' },
-
-      # https://github.com/jm/rack-mount/blob/master/MIT-LICENSE
-      'rack-mount' => { url: 'https://raw.githubusercontent.com/jm/rack-mount/master/MIT-LICENSE' },
 
       # https://github.com/ruby/ruby2_keywords/blob/master/LICENSE
       'ruby2_keywords' => { url: 'https://raw.githubusercontent.com/ruby/ruby2_keywords/master/LICENSE' },
