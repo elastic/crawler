@@ -41,7 +41,7 @@ module Faux
         end
 
         out = +''
-        doc.write(output: out, indent: 2)
+        doc.write(output: out)
         out.split("\n")
       end
 
