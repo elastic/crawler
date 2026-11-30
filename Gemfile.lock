@@ -1,12 +1,3 @@
-PATH
-  remote: vendor/faux
-  specs:
-    faux (0.1.0)
-      activesupport
-      rack
-      rack-mount
-      rexml
-
 GEM
   remote: https://rubygems.org/
   specs:
@@ -100,8 +91,6 @@ GEM
     raabro (1.4.0)
     racc (1.7.3-java)
     rack (2.2.23)
-    rack-mount (0.8.3)
-      rack (>= 1.0.0)
     rainbow (3.1.1)
     rake (13.2.1)
     regexp_parser (2.9.0)
@@ -186,7 +175,6 @@ DEPENDENCIES
   elasticsearch (~> 8.14.0)
   erb (= 4.0.4.1)
   factory_bot (~> 6.2.0)
-  faux!
   httpclient
   ipaddr (~> 1.2.4)
   jruby-openssl (= 0.16.2)
