@@ -64,4 +64,28 @@ describe Faux::Element::Sitemap do
       expect(last_response.body).to match '<loc>http://example.org/sitemap_2.xml</loc>'
     end
   end
+
+  context 'XML output' do
+    it 'is well-formed, UTF-8 declared and escapes special characters' do
+      site.sitemap '/sitemap.xml' do
+        link_to '/a?x=1&y=<2>', :relative => true
+      end
+
+      get '/sitemap.xml'
+      doc = REXML::Document.new(last_response.body)
+      expect(doc.xml_decl.encoding).to eq 'UTF-8'
+      expect(doc.root.namespace).to eq 'http://www.sitemaps.org/schemas/sitemap/0.9'
+      expect(doc.root.elements['url/loc'].text).to eq '/a?x=1&y=<2>'
+    end
+
+    it 'gzips a parseable document' do
+      site.sitemap_gz '/sitemap.xml.gz' do
+        link_to '/a', :relative => true
+      end
+
+      get '/sitemap.xml.gz'
+      xml = Zlib::GzipReader.new(StringIO.new(last_response.body)).read
+      expect(REXML::Document.new(xml).root.elements['url/loc'].text).to eq '/a'
+    end
+  end
 end

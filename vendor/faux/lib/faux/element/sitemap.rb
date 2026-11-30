@@ -45,7 +45,7 @@ module Faux
         end
 
         sitemap_txt = +''
-        doc.write(output: sitemap_txt, indent: 2)
+        doc.write(output: sitemap_txt)
 
         if options[:gzip]
           [gzip(sitemap_txt)]
