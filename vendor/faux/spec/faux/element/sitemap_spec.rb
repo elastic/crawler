@@ -65,6 +65,10 @@ describe Faux::Element::Sitemap do
     end
   end
 
+  # REXML's doc.write(indent: 2) inserts newlines/indentation inside text nodes,
+  # which changes <loc>, <title>, and <content> values. We write compact XML instead.
+  # These examples parse the body; older specs matched substrings and still passed.
+  # https://github.com/elastic/crawler/pull/577
   context 'XML output' do
     it 'is well-formed, UTF-8 declared and escapes special characters' do
       site.sitemap '/sitemap.xml' do
