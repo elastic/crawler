@@ -85,24 +85,70 @@ RSpec.describe(Crawler::OutputSink::File) do
     end
 
     [251, 255].each do |length|
-      it "truncates a #{length}-character base name so that it fits in 255 bytes with its extension" do
-        result = sink.generate_filename_from_url(create_crawl_result(url_with_base_name_length(length)))
+      it "truncates a #{length}-character base name to 250 bytes, ending with a hash of the URL" do
+        url = url_with_base_name_length(length)
+        base_name = "example_com_#{'a' * (length - 12)}"
+        url_hash = Crawler::Data::URL.parse(url).normalized_hash[0, 8]
 
+        result = sink.generate_filename_from_url(create_crawl_result(url))
+
+        expect(result).to eq("#{base_name[0, 128]}#{base_name[-112..]}__#{url_hash}")
         expect(result.bytesize).to eq(250)
         expect("#{result}.json".bytesize).to be <= 255
       end
     end
 
-    it 'keeps the head and the unique tail of a very long URL' do
+    it 'keeps the historical format for a base name over 255 characters: the head and the unique tail' do
       head = "example_com_#{'h' * 116}" # 128 chars
-      tail = "#{'t' * 112}-unique-id" # 122 chars
+      tail = "#{'t' * 111}-unique-id" # 121 chars
       url = "https://www.example.com/#{'h' * 116}#{'m' * 300}#{tail}"
 
       result = sink.generate_filename_from_url(create_crawl_result(url))
 
       expect(result).to eq(head + tail)
-      expect(result.bytesize).to eq(250)
+      expect(result.bytesize).to eq(249)
     end
     # rubocop:enable Layout/LineLength
+  end
+
+  context '#write' do
+    around do |example|
+      Dir.mktmpdir do |dir|
+        @dir = dir
+        example.run
+      end
+    end
+
+    let(:sink) do
+      Crawler::OutputSink::File.new(
+        Crawler::API::Config.new(domains: [{ url: 'https://www.example.com' }], output_sink: 'file', output_dir: @dir)
+      )
+    end
+
+    def write_and_read_back(urls)
+      urls.each { |url| sink.write(FactoryBot.build(:html_crawl_result, url:)) }
+      Dir.children(@dir).map { |name| JSON.parse(File.read(File.join(@dir, name)))['url'] }
+    end
+
+    it 'writes a document whose base name is 251 to 255 characters long' do
+      url = "https://www.example.com/#{'a' * 240}" # 252-character base name
+
+      expect(write_and_read_back([url])).to eq([url])
+    end
+
+    it 'keeps both documents when a truncated name and an untruncated name share their head and tail' do
+      tail = "#{'t' * 112}-unique-id" # 122 chars
+      long_url = "https://www.example.com/#{'h' * 116}#{'m' * 300}#{tail}" # truncated
+      short_url = "https://www.example.com/#{'h' * 116}#{tail}" # 250-character base name, not truncated
+
+      expect(write_and_read_back([long_url, short_url])).to contain_exactly(long_url, short_url)
+    end
+
+    it 'keeps both documents when two 251 to 255-character base names share their head and tail' do
+      tail = "#{'t' * 112}-unique-id" # 122 chars
+      urls = %w[x y].map { |middle| "https://www.example.com/#{'h' * 116}#{middle * 3}#{tail}" } # 253 chars
+
+      expect(write_and_read_back(urls)).to contain_exactly(*urls)
+    end
   end
 end

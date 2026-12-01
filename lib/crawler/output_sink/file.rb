@@ -14,6 +14,8 @@ module Crawler
       MAX_FILENAME_BYTES = 255
       EXTENSION = '.json'
       TRUNCATED_HEAD_LENGTH = 128
+      LEGACY_TRUNCATED_TAIL_LENGTH = 121
+      URL_HASH_LENGTH = 8
 
       attr_reader :dir
 
@@ -35,15 +37,17 @@ module Crawler
                    .squeeze('_') # remove repetitive underscores
                    .gsub(/^https?_?(www_)?/, '') # remove scheme and www
 
-        # Most filesystems limit filenames to 255 bytes, extension included, so truncate if too long
+        # Most filesystems limit filenames to 255 bytes, extension included, so truncate if too long.
+        # Both branches slice out the middle to retain the domain and more unique paths at the end of the URL.
         max_base_bytes = MAX_FILENAME_BYTES - EXTENSION.bytesize
-        if filename.bytesize > max_base_bytes
-          # slice out the middle to retain the domain and more unique paths at the end of the URL
-          tail_length = max_base_bytes - TRUNCATED_HEAD_LENGTH
-          filename = filename[0, TRUNCATED_HEAD_LENGTH] + filename[-tail_length..]
+        if filename.bytesize > MAX_FILENAME_BYTES
+          # Historical format (128 + 121 = 249 bytes), kept so that existing filenames do not change
+          filename[0, TRUNCATED_HEAD_LENGTH] + filename[-LEGACY_TRUNCATED_TAIL_LENGTH..]
+        elsif filename.bytesize > max_base_bytes
+          truncate_with_url_hash(filename, crawl_result, max_base_bytes)
+        else
+          filename
         end
-
-        filename
       end
 
       def write(crawl_result)
@@ -54,6 +58,18 @@ module Crawler
         ::File.write(result_file, doc.to_json)
 
         success
+      end
+
+      private
+
+      # Base names of 251 to 255 bytes could not be written before the extension was accounted for.
+      # They end with "__" and a hash of the URL: normalized names never contain "__" (underscores
+      # are squeezed) and historical truncated names are 249 bytes long, so these 250-byte names
+      # cannot collide with names of the other formats.
+      def truncate_with_url_hash(filename, crawl_result, max_base_bytes)
+        suffix = "__#{crawl_result.url.normalized_hash[0, URL_HASH_LENGTH]}"
+        tail_length = max_base_bytes - TRUNCATED_HEAD_LENGTH - suffix.bytesize
+        filename[0, TRUNCATED_HEAD_LENGTH] + filename[-tail_length..] + suffix
       end
     end
   end
