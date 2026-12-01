@@ -454,23 +454,24 @@ RSpec.describe(Crawler::OutputSink::Elasticsearch) do
       end
 
       it 'blocks simultaneous threads with locking' do
-        # this will call write 3 times
-        # first call will take the lock and add crawl_result_one's doc
-        # second call will be rejected due to locking
-        # third call (retry of second call) will take the lock and add crawl_result_two's doc
+        # first call takes the lock and holds it while adding crawl_result_one's doc
+        # second call is rejected due to locking
+        # third call (retry of second call) takes the lock and adds crawl_result_two's doc
         # we can test this by using `ordered` on the spies
-        expect(bulk_queue).to receive(:add).with(anything, hash_including(doc_one)).ordered
+        lock_held = Queue.new
+        release = Queue.new
+        expect(bulk_queue).to receive(:add).with(anything, hash_including(doc_one)).ordered do
+          lock_held << true
+          release.pop
+        end
         expect(bulk_queue).to receive(:pop_all).ordered
         expect(bulk_queue).to receive(:add).with(anything, hash_including(doc_two)).ordered
 
-        # initially send multi-threaded to engage lock
-        threads = [crawl_result_one, crawl_result_two].map do |crawl_result|
-          Thread.new do
-            subject.write(crawl_result)
-          end
-        end
-        # second call will fail, but we can't differentiate that here
-        expect { threads.each(&:join) }.to raise_error(Errors::SinkLockedError)
+        holder = Thread.new { subject.write(crawl_result_one) }
+        lock_held.pop
+        expect { subject.write(crawl_result_two) }.to raise_error(Errors::SinkLockedError)
+        release << true
+        holder.join
 
         # mock reattempting after failed lock acquisition
         subject.write(crawl_result_two)
