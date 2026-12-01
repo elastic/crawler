@@ -1,4 +1,4 @@
-FROM jruby:9.4.16.0-jdk21@sha256:4370e46fd0c3cfa2c01e81116f1a27fc9b9588df10dc2cf2bb717b53a3eebeda
+FROM jruby:10.0.8.0-jdk21@sha256:c63ddee8494abab401f1f49ff5864672c22ba00f539b6f93579853350fa83e24
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     libicu-dev netbase make
@@ -29,20 +29,11 @@ RUN rm -rf /usr/local/bundle/gems/ruby-maven-* \
     /usr/local/bundle/specifications/ruby-maven-* \
     /usr/local/bundle/cache/ruby-maven-*
 
-# Drop the vulnerable Bouncy Castle 1.79 jars from JRuby's default jruby-openssl
-# 0.15.3 (CVE-2026-5588); the pinned 0.16.2 gem provides BC 1.85 at runtime
-# (CVE-2026-12185 and sibling BC 1.84 CVEs).
-# Also drop JRuby's vulnerable net-imap copies (CVE-2026-42246 and later): the default
-# gem 0.2.3 and the older stdlib 0.1.1 (net/imap.rb). The pinned 0.5.15 gem
-# from the Gemfile provides the fixed version at runtime.
+# JRuby 10.0.8.0 ships json 2.16.0 as a default gem (CVE-2026-33210). The Gemfile requires
+# json >= 2.19.2, and that locked gem loads at runtime; drop the vulnerable default spec.
 # Needs root as /opt/jruby is root-owned.
 USER root
-RUN rm -rf /opt/jruby/lib/ruby/stdlib/org/bouncycastle \
-    /opt/jruby/lib/ruby/gems/shared/gems/net-imap-0.2.3 \
-    /opt/jruby/lib/ruby/gems/shared/specifications/net-imap-0.2.3.gemspec \
-    /opt/jruby/lib/ruby/gems/shared/cache/net-imap-0.2.3.gem \
-    /opt/jruby/lib/ruby/stdlib/net/net-imap.gemspec \
-    /opt/jruby/lib/ruby/stdlib/net/imap.rb
+RUN rm -f /opt/jruby/lib/ruby/gems/shared/specifications/default/json-2.16.0-java.gemspec
 USER crawleruser
 
 ENTRYPOINT [ "/bin/bash" ]
