@@ -6,7 +6,7 @@
 
 # frozen_string_literal: true
 
-require 'faux'
+require_relative 'faux'
 require_relative 'results_collection'
 
 class FauxCrawl # rubocop:disable Metrics/ClassLength
