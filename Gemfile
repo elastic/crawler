@@ -25,7 +25,7 @@ group :default do
   # 8.1.4.1+ clears CVE-2026-126080 (safe_constantize DoS), CVE-2026-33176 / CVE-2026-33169 /
   # CVE-2026-33170. The 7.2 line has no fix, and 8.x needs Ruby 3.2+, hence JRuby 10.
   gem 'activesupport', '~> 8.1.4', '>= 8.1.4.1'
-  gem 'addressable', '>= 2.9.2'
+  gem 'addressable', '>= 2.10.0'
   # lib/crawler/coordinator.rb requires benchmark; it stops being a default gem in Ruby 4.0
   gem 'benchmark'
   gem 'concurrent-ruby', '~> 1.3.7'

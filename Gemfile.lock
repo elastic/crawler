@@ -14,7 +14,7 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
-    addressable (2.9.2)
+    addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     ast (2.4.2)
     base64 (0.3.0)
@@ -83,7 +83,7 @@ GEM
     pry-remote (0.1.8)
       pry (~> 0.9)
       slop (~> 3.0)
-    public_suffix (6.0.1)
+    public_suffix (7.1.0)
     raabro (1.4.0)
     racc (1.7.3-java)
     rack (2.2.23)
@@ -161,7 +161,7 @@ PLATFORMS
 
 DEPENDENCIES
   activesupport (~> 8.1.4, >= 8.1.4.1)
-  addressable (>= 2.9.2)
+  addressable (>= 2.10.0)
   benchmark
   bigdecimal (~> 3.1.7)
   bson (~> 5.2)
