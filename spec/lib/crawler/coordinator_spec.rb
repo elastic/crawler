@@ -283,6 +283,8 @@ RSpec.describe(Crawler::Coordinator) do
             crawl_config.sink_lock_max_retries + 1
           ).times
 
+          # Lock retries are not sink writes: one event for the whole retry sequence
+          expect(events).to receive(:url_output).once.with(hash_including(outcome: :success))
           expect(events).to receive(:url_extracted).with(
             hash_including(
               url: crawl_result.url,
@@ -303,6 +305,9 @@ RSpec.describe(Crawler::Coordinator) do
           expect(crawl).to receive(:interruptible_sleep).with(crawl_config.sink_lock_retry_interval).exactly(
             crawl_config.sink_lock_max_retries
           ).times
+          expect(events).to receive(:url_output).once.with(
+            hash_including(outcome: :failure, message: start_with("Sink lock couldn't be acquired"))
+          )
           expect(events).to receive(:url_extracted).with(
             hash_including(
               url: crawl_result.url,

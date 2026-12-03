@@ -511,7 +511,8 @@ module Crawler
       end
     end
 
-    # Writes to the sink and logs one url-output event for the write.
+    # Writes to the sink and logs one url-output event per result: lock retries (nothing written) are not
+    # separate events, and duration includes lock-retry waits.
     # The outcome is the sink's answer to write(); buffered sinks (Elasticsearch) may flush later.
     def output_crawl_result_with_event(crawl_result)
       start_time = Time.now
