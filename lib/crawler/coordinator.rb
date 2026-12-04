@@ -399,7 +399,7 @@ module Crawler
         extracted_event[:message] = "Crawler was redirected to #{crawl_result.location}"
       elsif crawl_task.content?
         crawl_task_progress(crawl_task, 'ingesting the result')
-        outcome = output_crawl_result(crawl_result)
+        outcome = output_crawl_result_with_event(crawl_result)
         extracted_event.merge!(outcome)
       end
 
@@ -509,6 +509,26 @@ module Crawler
           good_links << link.to_url
         end
       end
+    end
+
+    # Writes to the sink and logs one url-output event per result: lock retries (nothing written) are not
+    # separate events, and duration includes lock-retry waits.
+    # The outcome is the sink's answer to write(); buffered sinks (Elasticsearch) may flush later.
+    def output_crawl_result_with_event(crawl_result)
+      start_time = Time.now
+      outcome = nil
+      duration = Benchmark.measure { outcome = output_crawl_result(crawl_result) }
+
+      events.url_output(
+        url: crawl_result.url,
+        sink_name: config.output_sink.to_s,
+        outcome: outcome[:outcome],
+        start_time:,
+        end_time: Time.now,
+        duration:,
+        message: outcome[:message]
+      )
+      outcome
     end
 
     # Outputs the results of a single URL processing to an output module configured for the crawl
