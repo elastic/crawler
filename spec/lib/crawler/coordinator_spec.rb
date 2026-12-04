@@ -207,7 +207,35 @@ RSpec.describe(Crawler::Coordinator) do
       coordinator.send(:process_crawl_result, crawl_task, crawl_result)
     end
 
+    it 'should generate an url-output event' do
+      expect(events).to receive(:url_output).with(
+        url: crawl_result.url,
+        sink_name: crawl_config.output_sink.to_s,
+        outcome: :success,
+        start_time: kind_of(Time),
+        end_time: kind_of(Time),
+        duration: kind_of(Benchmark::Tms),
+        message: 'Successfully ingested crawl result'
+      )
+      coordinator.send(:process_crawl_result, crawl_task, crawl_result)
+    end
+
+    it 'should not generate an url-output event when the result is not sent to the sink' do
+      allow(coordinator.send(:rule_engine)).to receive(:output_crawl_result_outcome)
+        .and_return(double(denied?: true, deny_reason: :x, message: 'denied'))
+      expect(events).not_to receive(:url_output)
+      coordinator.send(:process_crawl_result, crawl_task, crawl_result)
+    end
+
     context 'when output sink fails to ingest the result' do
+      it 'should generate an url-output event with the failure' do
+        expect(crawl.sink).to receive(:write).and_return(crawl.sink.failure('BOOM'))
+        expect(events).to receive(:url_output).with(
+          hash_including(outcome: :failure, message: 'BOOM')
+        )
+        coordinator.send(:process_crawl_result, crawl_task, crawl_result)
+      end
+
       it 'should generate an url-extracted event based on the ingestion results' do
         expect(crawl.sink).to receive(:write).and_return(crawl.sink.failure('BOOM'))
         expect(events).to receive(:url_extracted).with(
@@ -255,6 +283,8 @@ RSpec.describe(Crawler::Coordinator) do
             crawl_config.sink_lock_max_retries + 1
           ).times
 
+          # Lock retries are not sink writes: one event for the whole retry sequence
+          expect(events).to receive(:url_output).once.with(hash_including(outcome: :success))
           expect(events).to receive(:url_extracted).with(
             hash_including(
               url: crawl_result.url,
@@ -275,6 +305,9 @@ RSpec.describe(Crawler::Coordinator) do
           expect(crawl).to receive(:interruptible_sleep).with(crawl_config.sink_lock_retry_interval).exactly(
             crawl_config.sink_lock_max_retries
           ).times
+          expect(events).to receive(:url_output).once.with(
+            hash_including(outcome: :failure, message: start_with("Sink lock couldn't be acquired"))
+          )
           expect(events).to receive(:url_extracted).with(
             hash_including(
               url: crawl_result.url,
