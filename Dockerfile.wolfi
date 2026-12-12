@@ -78,7 +78,7 @@ RUN jlink \
 
 # ------------------------------------------------------------------------------
 # Runtime stage - using wolfi-base
-FROM docker.elastic.co/wolfi/chainguard-base:latest@sha256:794ec964210baa208f4894f6ecbbcf020d5e3657e8d39451b336658a9cd25474
+FROM docker.elastic.co/wolfi/chainguard-base:latest@sha256:3cf279f6098b30578191b6178e282a0571b0b2c78a02e8b41fe467f7fa08d7ac
 
 USER root
 
