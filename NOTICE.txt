@@ -4,7 +4,7 @@ Copyright 2024 Elasticsearch B.V.
 The Elastic Open Web Crawler contains the following third-party dependencies:
 
 --------------------------------------------------------------------------------
-Library: activesupport 8.1.4.1
+Library: activesupport 8.0.5.2
 URL: https://rubyonrails.org
 License: MIT
 
