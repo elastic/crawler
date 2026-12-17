@@ -22,9 +22,12 @@ source 'https://rubygems.org'
 gem 'bundler', supported_bundler_version
 
 group :default do
-  # 8.1.4.1+ clears CVE-2026-126080 (safe_constantize DoS), CVE-2026-33176 / CVE-2026-33169 /
+  # 8.0.5.2+ clears CVE-2026-126080 (safe_constantize DoS), CVE-2026-33176 / CVE-2026-33169 /
   # CVE-2026-33170. The 7.2 line has no fix, and 8.x needs Ruby 3.2+, hence JRuby 10.
-  gem 'activesupport', '~> 8.1.4', '>= 8.1.4.1'
+  # Stay on 8.0: 8.1 serializes all #to_json through one shared JSON::Coder, which is not
+  # thread-safe on JRuby with json < 3.2.0 and raises JSON::NestingError under concurrent crawl
+  # threads (ruby/json#1064). json >= 3.2 is blocked by rubocop's `json ~> 2.3` requirement.
+  gem 'activesupport', '~> 8.0.5', '>= 8.0.5.2'
   gem 'addressable', '>= 2.10.0'
   # lib/crawler/coordinator.rb requires benchmark; it stops being a default gem in Ruby 4.0
   gem 'benchmark'
