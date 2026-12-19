@@ -1,5 +1,5 @@
 # Build stage
-FROM docker.elastic.co/wolfi/jdk:openjdk-21-jmods-dev@sha256:e16909852c9a15fec4824ffa04027a568cb5b35e4d0c5375668f991e8c503d6e AS builder
+FROM docker.elastic.co/wolfi/jdk:openjdk-21-jmods-dev@sha256:91c6990d35cb69cfd8988b948624597bf62ffb691dd63825ae2971c58e9da5f1 AS builder
 USER root
 
 # ------------------------------------------------------------------------------
