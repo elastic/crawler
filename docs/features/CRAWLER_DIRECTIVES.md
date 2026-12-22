@@ -32,6 +32,28 @@ The canonical URL link tag specifies the canonical URL for that content.
 The canonical URL is stored on the document in the `url` field, while the `additional_urls` field contains all other URLs where the crawler discovered the same content.
 If your site contains pages that duplicate the content of other pages, use canonical URL link tags to explicitly manage which URL is stored in the `url` field of the indexed document.
 
+#### Configuration
+
+Canonical URL handling can be configured per domain in the crawler config file, using the `canonical_urls` setting:
+
+- `enabled` (default `true`): set to `false` to ignore all canonical URL link tags on the domain.
+  The crawled URL is then always stored in the `url` field.
+  When `false`, the other settings have no effect.
+- `ignore_rules` (default `[]`): a list of rules with a `type` and a `pattern`.
+  If the canonical URL matches any rule, it is ignored and the crawled URL is used instead.
+  Rules use the same `type` values and matching logic as [crawl rules](./CRAWL_RULES.md#crawl-rule-logic-rules)
+  (`begins`, `ends`, `contains` and `regex`), and are matched against the path of canonical URLs on the same domain.
+
+```yaml
+domains:
+  - url: https://example.com
+    canonical_urls:
+      enabled: true
+      ignore_rules:
+        - type: begins
+          pattern: /blog
+```
+
 #### Template
 
 ```html

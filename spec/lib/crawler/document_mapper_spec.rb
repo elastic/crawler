@@ -119,6 +119,20 @@ RSpec.describe(Crawler::DocumentMapper) do
         end
       end
 
+      context 'when canonical URLs are ignored by the domain settings' do
+        let(:config_params) { { domains: [{ url: url.to_s, canonical_urls: { enabled: false } }] } }
+        let(:crawled_url) { Crawler::Data::URL.parse('https://example.com/page?CMP=test') }
+        let(:content) { '<html><head><link rel="canonical" href="https://example.com/page" /></head></html>' }
+        let(:crawl_result) { FactoryBot.build(:html_crawl_result, url: crawled_url, content:) }
+
+        it 'indexes the crawled URL' do
+          result = subject.create_doc(crawl_result)
+
+          expect(result[:url]).to eq(crawled_url.to_s)
+          expect(result[:additional_urls]).to be_nil
+        end
+      end
+
       context 'when the canonical URL matches the crawled URL' do
         let(:content) do
           <<~HTML
