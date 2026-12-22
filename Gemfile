@@ -75,7 +75,7 @@ group :test do
 end
 
 group :development, :test do
-  gem 'rack', '~> 2.2.23'
+  gem 'rack', '~> 2.2.26'
   gem 'httpclient'
   # httpclient requires mutex_m, which is no longer a default gem as of Ruby 3.4
   gem 'mutex_m'
