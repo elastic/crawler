@@ -52,6 +52,7 @@ module Crawler
         :crawl_rules,          # Array of allow/deny-listed URL patterns
         :extraction_rules,     # Contains domains extraction rules
         :exclude_tags,         # Contains tags (per domain) that need to be excluded from indexing
+        :canonical_urls,       # Per-domain canonical URL settings, see Crawler::CanonicalUrls
         :schedule,             # For scheduled jobs; not used outside of CLI
 
         :robots_txt_service,   # Service to fetch robots.txt
@@ -254,6 +255,7 @@ module Crawler
         configure_sitemap_urls!
         configure_extraction_rules!
         configure_exclude_tags!
+        configure_canonical_urls!
       end
 
       def to_s
@@ -390,6 +392,10 @@ module Crawler
           validate_html5_tags(tags)
           exclude_tags[url] = tags
         end
+      end
+
+      def configure_canonical_urls!
+        @canonical_urls = Crawler::CanonicalUrls.new(domains, system_logger)
       end
 
       def configure_crawl_rules!

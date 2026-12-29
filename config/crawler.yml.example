@@ -37,6 +37,14 @@
 #      - header
 #      - footer
 #
+#    # Canonical URL settings
+#    # See docs/features/CRAWLER_DIRECTIVES.md for more details on this feature
+#    canonical_urls:
+#      enabled: true              # Use <link rel="canonical"> tags to set the document URL, defaults to true
+#      ignore_rules:              # Canonical URLs on this domain matching a rule are ignored
+#        - type: begins           # the type of rule, any of: begins | ends | contains | regex
+#          pattern: /blog         # the pattern string, same semantics as crawl rules
+#
 #    # An array of crawl rules
 #    # See docs/features/CRAWL_RULES.md for more details on this feature
 #    crawl_rules:
